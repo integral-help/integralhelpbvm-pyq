@@ -1,0 +1,9 @@
+name: publish
+on: {push: {branches: [main]}}
+permissions: {contents: write}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -oq *.zip; rm -f *.zip; git config user.name bot; git config user.email bot@example.com; git add -A; git commit -m publish || true; git push
