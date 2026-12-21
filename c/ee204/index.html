@@ -2,116 +2,177 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EE204 Question Papers — BVM Vallabh Vidyanagar</title>
 <meta name="description" content="All 4 BVM EE204 question papers from Summer 2017 to Summer 2019. Direct PDF links, newest first.">
-<link rel="canonical" href="https://solankikrutgnya-bvm.github.io/integralhelpbvm-pyq/c/ee204/">
+<link rel="canonical" href="https://integral-help.github.io/integralhelpbvm-pyq/c/ee204/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="EE204 Question Papers — BVM Vallabh Vidyanagar">
 <meta property="og:description" content="All 4 BVM EE204 question papers from Summer 2017 to Summer 2019. Direct PDF links, newest first.">
-<meta property="og:url" content="https://solankikrutgnya-bvm.github.io/integralhelpbvm-pyq/c/ee204/">
+<meta property="og:url" content="https://integral-help.github.io/integralhelpbvm-pyq/c/ee204/">
 <meta name="robots" content="index,follow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f6f8fb;
-    --card:#ffffff; --accent:#1d4ed8; --soft:#eff6ff;
+    --paper:#FAFAF7; --card:#FFFFFF; --ink:#1A1B21; --ink-dim:#444651;
+    --cobalt:#00246D; --cobalt-2:#1B3B8B; --tint:#E2E6F5;
+    --line:#D0CEC4; --outline:#6E707B; --grid:rgba(0,36,109,.055);
+    --disp:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+    --mono:"IBM Plex Mono","SF Mono",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#111318; --card:#1A1B21; --ink:#E2E2E9; --ink-dim:#C4C6D3;
+      --cobalt:#B4C5FF; --cobalt-2:#1B3B8B; --tint:#3E4868;
+      --line:#3A3C46; --outline:#8E909D; --grid:rgba(180,197,255,.07);
+    }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    background:var(--bg); color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+    background:var(--paper);color:var(--ink);font-family:var(--disp);
+    font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:24px 24px;
   }
-  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-  header{
-    background:linear-gradient(160deg,#1e293b,#0f172a 70%);
-    color:#fff;padding:24px 0 20px;border-bottom:3px solid var(--accent);
-  }
-  header a{color:#93c5fd;text-decoration:none}
-  header h1{margin:0;font-size:22px;letter-spacing:-.3px;font-weight:700;line-height:1.25}
-  header h1 span{color:#93c5fd}
-  header p{margin:6px 0 0;font-size:13px;color:#94a3b8}
-  .stats{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap}
-  .stat{font-size:11.5px;color:#94a3b8}
-  .stat b{display:block;font-size:17px;color:#fff;font-weight:700;line-height:1.2}
-  main{padding:18px 0 44px}
-  h2{font-size:15px;margin:26px 0 10px;letter-spacing:-.2px}
-  .searchbox{position:relative}
-  input[type=search]{
-    width:100%;padding:15px 14px;font-size:16px;border:1.5px solid var(--line);
-    border-radius:12px;background:var(--card);color:var(--ink);outline:none;
-    font-family:inherit;-webkit-appearance:none;appearance:none;
-  }
-  input[type=search]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,78,216,.12)}
-  .meta{font-size:12.5px;color:var(--muted);margin:12px 2px 0}
-  .alpha{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-  .alpha a{
-    font-size:12px;padding:4px 8px;border-radius:6px;background:var(--card);
-    border:1px solid var(--line);color:var(--muted);text-decoration:none;
-  }
-  ul.subjects{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-  ul.subjects li{border-bottom:1px solid var(--line)}
-  ul.subjects a{
-    display:flex;justify-content:space-between;gap:12px;align-items:baseline;
-    padding:12px 2px;text-decoration:none;color:var(--ink);
-  }
-  ul.subjects a:hover{background:var(--soft)}
-  ul.subjects .code{font-weight:700;font-size:14px;letter-spacing:.2px}
-  ul.subjects .name{color:var(--muted);font-size:13px;display:block;font-weight:400;margin-top:1px}
-  ul.subjects .count{font-size:12px;color:var(--muted);white-space:nowrap}
-  ul.papers{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-  ul.papers li{border-bottom:1px solid var(--line)}
-  ul.papers a{
-    display:flex;justify-content:space-between;align-items:center;gap:10px;
-    padding:14px 2px;text-decoration:none;color:var(--ink);font-size:14.5px;
-  }
-  ul.papers a:hover{background:var(--soft)}
-  ul.papers .open{color:var(--accent);font-size:12.5px;white-space:nowrap;font-weight:600}
-  .crumb{font-size:12.5px;color:var(--muted);margin-bottom:6px}
-  .crumb a{color:var(--accent);text-decoration:none}
-  .empty{padding:30px 2px;color:var(--muted);font-size:14px}
-  .note{
-    margin-top:26px;padding:14px 16px;background:var(--card);border:1px solid var(--line);
-    border-radius:10px;font-size:12.5px;color:var(--muted);line-height:1.6;
-  }
-  .note b{color:var(--ink)}
-  .pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px;font-size:13px}
-  .pager a{color:var(--accent);text-decoration:none;max-width:48%}
-  .pager .right{text-align:right;margin-left:auto}
-  footer{padding:22px 0 34px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
-  footer a{color:var(--accent);text-decoration:none}
-  @media (max-width:420px){
-    header h1{font-size:19px}
-    ul.subjects a{padding:11px 2px}
-    ul.subjects .count{font-size:11px}
-  }
-</style>
+  .wrap{max-width:760px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:100vh;display:flex;flex-direction:column;background:transparent}
+  a{color:inherit;text-decoration:none}
 
+  /* header */
+  .top{padding:18px 16px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--cobalt);text-transform:uppercase;margin:0 0 6px}
+  .headline{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  h1{font-size:28px;line-height:32px;letter-spacing:-.5px;font-weight:700;margin:0}
+  .badge{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--cobalt);background:var(--tint);border:1px solid var(--line);border-radius:9999px;padding:3px 9px;white-space:nowrap;margin-top:3px}
+
+  /* search */
+  .search{position:relative;margin-top:14px}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--outline)}
+  .search input{
+    width:100%;padding:11px 12px 11px 36px;font-size:15px;font-family:var(--disp);
+    color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:2px;outline:none;
+  }
+  .search input:focus{border-color:var(--cobalt);box-shadow:0 0 0 2px var(--tint)}
+
+  /* chips */
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card);scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.02em;
+    padding:6px 10px;border:1px solid var(--line);border-radius:2px;background:var(--card);
+    color:var(--ink-dim);white-space:nowrap;cursor:pointer;transition:background 100ms ease-out,color 100ms ease-out;
+  }
+  .chip[aria-pressed="true"]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+  @media (prefers-color-scheme:dark){ .chip[aria-pressed="true"]{color:#002979} }
+
+  main{flex:1;padding:14px 16px 30px}
+
+  /* section heads */
+  .rowhead{display:flex;align-items:baseline;justify-content:space-between;margin:4px 0 8px}
+  .rowhead h2{font-size:13px;font-weight:600;margin:0}
+  .rowhead .count{font-family:var(--mono);font-size:11px;color:var(--outline)}
+
+  /* subject cards */
+  ul.subjects{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
+  @media (min-width:620px){ ul.subjects{grid-template-columns:1fr 1fr} }
+  ul.subjects li{background:var(--card);border:1px solid var(--line);border-radius:2px}
+  ul.subjects a.card{display:block;padding:12px;transition:background 100ms ease-out}
+  ul.subjects a.card:hover{background:var(--tint)}
+  .code{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--cobalt);background:var(--tint);border:1px solid var(--line);border-radius:2px;padding:2px 6px}
+  .cardtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .meta{font-family:var(--mono);font-size:11px;color:var(--outline);display:flex;gap:6px;align-items:center;margin-left:auto;margin-right:6px}
+  .pcount{font-family:var(--mono);font-size:11px;color:var(--ink-dim);white-space:nowrap}
+  .title{font-size:15px;font-weight:600;letter-spacing:-.1px;margin-top:7px;line-height:1.3;overflow-wrap:break-word}
+  .title.unnamed{font-family:var(--mono);color:var(--ink-dim);font-weight:500}
+  .arrow{color:var(--cobalt);font-size:15px}
+
+  /* pinned shelf */
+  #pinnedWrap{display:none}
+  #pinnedWrap.on{display:block}
+
+  /* subject page */
+  .headbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .back{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--cobalt)}
+  .titleblock{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:14px;margin-top:12px}
+  .titleblock .cardtop{margin-bottom:10px}
+  .titleblock h1{font-size:22px;line-height:28px;letter-spacing:-.3px}
+  .titleblock .sub{font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:8px 0 0}
+
+  h2.listhead{font-size:13px;font-weight:600;margin:18px 0 8px}
+  ul.papers{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:2px}
+  ul.papers li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line)}
+  ul.papers li:last-child{border-bottom:none}
+  .sesname{font-size:14.5px;font-weight:600}
+  .latest{font-family:var(--mono);font-size:10.5px;color:var(--cobalt);display:block}
+  .open{
+    font-family:var(--mono);font-size:11.5px;font-weight:600;color:#fff;background:var(--cobalt);
+    border-radius:2px;padding:7px 10px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;
+  }
+  @media (prefers-color-scheme:dark){ .open{color:#002979} }
+
+  .pager{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-family:var(--mono);font-size:12px}
+  .pager a{color:var(--cobalt);font-weight:600}
+  .note{margin-top:18px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:2px;font-size:12px;color:var(--ink-dim);line-height:1.55}
+  .note b{color:var(--ink)}
+  footer{padding:14px 16px 26px;border-top:1px solid var(--line);font-size:11.5px;color:var(--outline);font-family:var(--mono);line-height:1.6}
+  footer a{color:var(--cobalt)}
+  .empty{padding:26px 4px;color:var(--outline);font-size:13px;font-family:var(--mono)}
+</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"EE204 question papers — BVM Vallabh Vidyanagar","numberOfItems":4,"itemListElement":[{"@type":"ListItem","position":1,"name":"EE204 Summer 2019 question paper","url":"https://www.bvmengineering.ac.in/Exam%20Papers/Summer%202019/EE204.pdf"},{"@type":"ListItem","position":2,"name":"EE204 Summer 2018 question paper","url":"https://www.bvmengineering.ac.in/Exam%20Papers/Summer%202018/EE204.pdf"},{"@type":"ListItem","position":3,"name":"EE204 Winter 2017 question paper","url":"https://www.bvmengineering.ac.in/Exam%20Papers/Winter%202017/EE204.pdf"},{"@type":"ListItem","position":4,"name":"EE204 Summer 2017 question paper","url":"https://www.bvmengineering.ac.in/Exam%20Papers/Summer%202017/EE204.pdf"}]}</script>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <p class="crumb"><a href="../../">All subjects</a></p>
-    <h1>EE204 <span></span></h1>
-    <p>BVM Vallabh Vidyanagar &middot; 4 papers &middot; Summer 2017 to Summer 2019</p>
-  </div>
-</header>
-<main class="wrap">
-  <ul class="papers">
-    <li><a href="https://www.bvmengineering.ac.in/Exam%20Papers/Summer%202019/EE204.pdf" target="_blank" rel="noopener"><span>Summer 2019</span><span class="open">Open PDF</span></a></li><li><a href="https://www.bvmengineering.ac.in/Exam%20Papers/Summer%202018/EE204.pdf" target="_blank" rel="noopener"><span>Summer 2018</span><span class="open">Open PDF</span></a></li><li><a href="https://www.bvmengineering.ac.in/Exam%20Papers/Winter%202017/EE204.pdf" target="_blank" rel="noopener"><span>Winter 2017</span><span class="open">Open PDF</span></a></li><li><a href="https://www.bvmengineering.ac.in/Exam%20Papers/Summer%202017/EE204.pdf" target="_blank" rel="noopener"><span>Summer 2017</span><span class="open">Open PDF</span></a></li>
-  </ul>
-  <div class="pager"><a href="../ee203/">&larr; EE203</a><a class="right" href="../ee205/">EE205 &rarr;</a></div>
-  <div class="note">
-    <b>What this page is.</b> Every BVM exam paper for course code <b>EE204</b> that the college
-    archive lists, newest first. The PDFs open from BVM's own servers. An independent student
-    project, not affiliated with the college.
-  </div>
-</main>
-<footer class="wrap">
-  <a href="../../">All 1086 subjects</a> &middot; source:
-  <a href="https://www.bvmengineering.ac.in/Exam%20Papers/Exam%20Papers.pdf" target="_blank" rel="noopener">bvmengineering.ac.in</a>
-</footer>
+<div class="wrap">
+  <header class="top headbar">
+    <a class="back" href="../../">&larr; All subjects</a>
+    <button class="chip pinbtn" id="pinBtn" data-code="EE204" aria-pressed="false">Pin</button>
+  </header>
+  <main>
+    <div class="titleblock">
+      <div class="cardtop">
+        <span class="code">EE204</span>
+        <span class="meta">EE</span>
+      </div>
+      <h1>EE204 question papers</h1>
+      <p class="sub">4 papers &middot; Summer 2017 to Summer 2019</p>
+    </div>
+
+    <h2 class="listhead">Exam papers (newest first)</h2>
+    <ul class="papers">
+      <li><div><svg style='color:var(--cobalt)' width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><div><span class="sesname">Summer 2019</span><span class="latest">Latest</span></div></div><a class="open" href="https://www.bvmengineering.ac.in/Exam%20Papers/Summer%202019/EE204.pdf" target="_blank" rel="noopener">Open PDF</a></li><li><div><svg style='color:var(--cobalt)' width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><div><span class="sesname">Summer 2018</span></div></div><a class="open" href="https://www.bvmengineering.ac.in/Exam%20Papers/Summer%202018/EE204.pdf" target="_blank" rel="noopener">Open PDF</a></li><li><div><svg style='color:var(--cobalt)' width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><div><span class="sesname">Winter 2017</span></div></div><a class="open" href="https://www.bvmengineering.ac.in/Exam%20Papers/Winter%202017/EE204.pdf" target="_blank" rel="noopener">Open PDF</a></li><li><div><svg style='color:var(--cobalt)' width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><div><span class="sesname">Summer 2017</span></div></div><a class="open" href="https://www.bvmengineering.ac.in/Exam%20Papers/Summer%202017/EE204.pdf" target="_blank" rel="noopener">Open PDF</a></li>
+    </ul>
+    <div class="pager"><a href="../ee203/">&larr; EE203</a><a href="../ee205/">EE205 &rarr;</a></div>
+    <div class="note">
+      <b>What this page is.</b> Every BVM exam paper for course code <b>EE204</b> that the college
+      archive lists, newest first. The PDFs open from BVM's own servers. An independent student
+      project, not affiliated with the college.
+    </div>
+  </main>
+  <footer>
+    <a href="../../">All 1086 subjects</a> &middot;
+    <a href="https://www.bvmengineering.ac.in/Exam%20Papers/Exam%20Papers.pdf" target="_blank" rel="noopener">source</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var btn = document.getElementById('pinBtn');
+  var code = btn.getAttribute('data-code');
+  var KEY = 'bvm-pinned';
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) { return []; } }
+  function save(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e) {} }
+  function paint(on){ btn.textContent = on ? 'Pinned' : 'Pin'; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  paint(load().indexOf(code) !== -1);
+  btn.addEventListener('click', function(){
+    var a = load();
+    var i = a.indexOf(code);
+    if (i === -1) a.push(code); else a.splice(i, 1);
+    save(a); paint(i === -1);
+  });
+})();
+</script>
 </body>
 </html>
