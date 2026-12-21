@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://solankikrutgnya-bvm.github.io/bvm-pyq/sitemap.xml
+Sitemap: https://solankikrutgnya-bvm.github.io/integralhelpbvm-pyq/sitemap.xml
