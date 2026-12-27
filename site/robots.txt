@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://integral-help.github.io/integralhelpbvm-pyq/sitemap.xml
