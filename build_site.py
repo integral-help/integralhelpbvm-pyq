@@ -20,7 +20,7 @@ import shutil
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.abspath(os.environ.get("OUT_DIR") or os.path.join(HERE, "site"))
+OUT = os.path.join(HERE, "site")
 
 BASE_URL = "https://integral-help.github.io/integralhelpbvm-pyq"
 
@@ -59,10 +59,27 @@ def branch_of(code):
     return m.group(0) if m else "OTHER"
 
 
+SEMESTERS = {}
+_sem_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "semesters.json")
+if os.path.exists(_sem_path):
+    with open(_sem_path, encoding="utf-8") as _f:
+        SEMESTERS = json.load(_f)
+
+
 def sem_of(code):
-    """Leading digit is the semester in BVM codes (101BS -> 1, 3CE01 -> 3)."""
-    m = re.match(r"([1-8])", code)
-    return m.group(1) if m else ""
+    """Semester comes from the official syllabus, never from the code.
+
+    The old BVM codes began with the semester (3CE01 = sem 3); current codes
+    do not (206CP is a semester-4 subject). Where the syllabus does not list
+    a code, we show no semester rather than guess one.
+    """
+    c = code.upper()
+    if c in SEMESTERS:
+        return SEMESTERS[c]
+    # the old curriculum codes began with the semester (3CE01, 2BS01)
+    if re.fullmatch(r"[1-8][A-Z]{2}\d{2}", c):
+        return c[0]
+    return ""
 
 
 def slug(code):
@@ -182,6 +199,14 @@ STYLE = """<style>
   footer{padding:14px 16px 26px;border-top:1px solid var(--line);font-size:11.5px;color:var(--outline);font-family:var(--mono);line-height:1.6}
   footer a{color:var(--cobalt)}
   .empty{padding:26px 4px;color:var(--outline);font-size:13px;font-family:var(--mono)}
+.filters{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.fgroup{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.fgroup[hidden]{display:none}
+.flabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--out);text-transform:uppercase}
+.fgroup select{width:100%;padding:9px 10px;font-family:var(--mono);font-size:13px;color:var(--ink);
+background:var(--paper);border:1px solid var(--line);border-radius:2px;appearance:none;
+background-image:linear-gradient(45deg,transparent 50%,var(--cobalt) 50%),linear-gradient(135deg,var(--cobalt) 50%,transparent 50%);
+background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 </style>"""
 
 ICON_SEARCH = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -234,12 +259,9 @@ def build_home(data, names, by_code):
     branches = Counter(branch_of(c) for c in codes)
     semesters = sorted({sem_of(c) for c in codes if sem_of(c)})
 
-    branch_chips = '<button class="chip" data-branch="" aria-pressed="true">All</button>' + "".join(
-        f'<button class="chip" data-branch="{esc(b)}" aria-pressed="false">{esc(b)}</button>'
+    branch_opts = '<option value="">All branches</option>' + "".join(
+        f'<option value="{esc(b)}">{esc(b)} ({branches[b]})</option>'
         for b in sorted(branches)
-    )
-    sem_chips = '<button class="chip" data-sem="" aria-pressed="true">All sem</button>' + "".join(
-        f'<button class="chip" data-sem="{s}" aria-pressed="false">Sem {s}</button>' for s in semesters
     )
 
     cards = []
@@ -278,8 +300,16 @@ def build_home(data, names, by_code):
     </div>
   </header>
 
-  <div class="chips" id="branchChips">{branch_chips}</div>
-  <div class="chips" id="semChips">{sem_chips}</div>
+  <div class="filters">
+    <div class="fgroup">
+      <label class="flabel" for="branchSel">Branch</label>
+      <select id="branchSel">{branch_opts}</select>
+    </div>
+    <div class="fgroup" id="semGroup" hidden>
+      <label class="flabel" for="semSel">Semester</label>
+      <select id="semSel"><option value="">All semesters</option></select>
+    </div>
+  </div>
 
   <main>
     <div id="pinnedWrap">
@@ -309,35 +339,57 @@ def build_home(data, names, by_code):
   var shown = document.getElementById('shown');
   var empty = document.getElementById('empty');
   var branch = '', sem = '';
+  var branchSel = document.getElementById('branchSel');
+  var semSel = document.getElementById('semSel');
+  var semGroup = document.getElementById('semGroup');
 
   function apply(){{
     var t = q.value.trim().toLowerCase();
     var n = 0;
     items.forEach(function(li){{
-      var okText = !t || li.getAttribute('data-search').indexOf(t) !== -1;
-      var okBranch = !branch || li.getAttribute('data-branch') === branch;
-      var okSem = !sem || li.getAttribute('data-sem') === sem;
-      var show = okText && okBranch && okSem;
-      li.style.display = show ? '' : 'none';
-      if (show) n++;
+      var ok;
+      if (t) {{
+        /* typing a search ignores the branch and semester filters */
+        ok = li.getAttribute('data-search').indexOf(t) !== -1;
+      }} else {{
+        ok = (!branch || li.getAttribute('data-branch') === branch)
+          && (!sem || li.getAttribute('data-sem') === sem);
+      }}
+      li.style.display = ok ? '' : 'none';
+      if (ok) n++;
     }});
     shown.textContent = n + ' shown';
     empty.style.display = n ? 'none' : 'block';
   }}
 
-  q.addEventListener('input', apply);
-
-  function wire(id, attr, setter){{
-    document.getElementById(id).addEventListener('click', function(e){{
-      var b = e.target.closest('.chip');
-      if (!b) return;
-      [].slice.call(this.children).forEach(function(c){{ c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); }});
-      setter(b.getAttribute(attr));
-      apply();
+  function fillSemesters(){{
+    var have = {{}}, list = [];
+    items.forEach(function(li){{
+      if (branch && li.getAttribute('data-branch') !== branch) return;
+      var v = li.getAttribute('data-sem');
+      if (v && !have[v]) {{ have[v] = 1; list.push(v); }}
     }});
+    list.sort(function(a,b){{ return a - b; }});
+    var html = '<option value="">All semesters</option>';
+    list.forEach(function(v){{ html += '<option value="' + v + '">Semester ' + v + '</option>'; }});
+    semSel.innerHTML = html;
+    semSel.value = '';
+    sem = '';
   }}
-  wire('branchChips', 'data-branch', function(v){{ branch = v; }});
-  wire('semChips', 'data-sem', function(v){{ sem = v; }});
+
+  branchSel.addEventListener('change', function(){{
+    branch = branchSel.value;
+    semGroup.hidden = !branch;
+    if (branch) fillSemesters(); else {{ sem = ''; semSel.innerHTML = ''; }}
+    apply();
+  }});
+
+  semSel.addEventListener('change', function(){{
+    sem = semSel.value;
+    apply();
+  }});
+
+  q.addEventListener('input', apply);
 
   /* pinned subjects, remembered in this browser */
   var KEY = 'bvm-pinned';
@@ -479,11 +531,8 @@ def main():
     codes = sorted(by_code)
 
     if os.path.isdir(OUT):
-        if OUT == HERE:                       # building into the repo root
-            shutil.rmtree(os.path.join(OUT, "c"), ignore_errors=True)
-        else:
-            shutil.rmtree(OUT)
-    os.makedirs(OUT, exist_ok=True)
+        shutil.rmtree(OUT)
+    os.makedirs(OUT)
 
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
         f.write(build_home(data, names, by_code))
