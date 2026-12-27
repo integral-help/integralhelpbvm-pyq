@@ -129,6 +129,7 @@
 background:var(--paper);border:1px solid var(--line);border-radius:2px;appearance:none;
 background-image:linear-gradient(45deg,transparent 50%,var(--cobalt) 50%),linear-gradient(135deg,var(--cobalt) 50%,transparent 50%);
 background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.fnote{margin:0;padding:8px 16px 0;font-size:11.5px;line-height:1.5;color:var(--out);font-family:var(--mono)}
 </style>
 </head>
 <body>
@@ -148,13 +149,14 @@ background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:
   <div class="filters">
     <div class="fgroup">
       <label class="flabel" for="branchSel">Branch</label>
-      <select id="branchSel"><option value="">All branches</option><option value="BS">BS (26)</option><option value="CC">CC (14)</option><option value="CE">CE (65)</option><option value="CM">CM (32)</option><option value="CP">CP (99)</option><option value="EC">EC (73)</option><option value="EE">EE (111)</option><option value="EL">EL (76)</option><option value="EN">EN (31)</option><option value="ES">ES (34)</option><option value="HIT">HIT (2)</option><option value="HM">HM (1)</option><option value="HRB">HRB (1)</option><option value="HS">HS (14)</option><option value="HSM">HSM (1)</option><option value="HSR">HSR (1)</option><option value="HVD">HVD (1)</option><option value="IF">IF (37)</option><option value="IT">IT (63)</option><option value="MA">MA (8)</option><option value="MD">MD (34)</option><option value="MDS">MDS (2)</option><option value="ME">ME (139)</option><option value="MES">MES (1)</option><option value="PE">PE (71)</option><option value="PT">PT (33)</option><option value="SB">SB (5)</option><option value="SE">SE (80)</option><option value="TE">TE (31)</option></select>
+      <select id="branchSel"><option value="">All branches</option><option value="BS">BS (26)</option><option value="CC">CC (14)</option><option value="CE">Civil Engineering (65)</option><option value="CM">CM (32)</option><option value="CP">Computer Engineering (99)</option><option value="EC">Electronics &amp; Communication (73)</option><option value="EE">Electrical Engineering (111)</option><option value="EL">Electronics Engineering (76)</option><option value="EN">EN (31)</option><option value="ES">ES (34)</option><option value="HIT">HIT (2)</option><option value="HM">HM (1)</option><option value="HRB">HRB (1)</option><option value="HS">HS (14)</option><option value="HSM">HSM (1)</option><option value="HSR">HSR (1)</option><option value="HVD">HVD (1)</option><option value="IF">IF (37)</option><option value="IT">Information Technology (63)</option><option value="MA">MA (8)</option><option value="MD">MD (34)</option><option value="MDS">MDS (2)</option><option value="ME">Mechanical Engineering (139)</option><option value="MES">MES (1)</option><option value="PE">Production Engineering (71)</option><option value="PT">PT (33)</option><option value="SB">SB (5)</option><option value="SE">SE (80)</option><option value="TE">TE (31)</option></select>
     </div>
     <div class="fgroup" id="semGroup" hidden>
       <label class="flabel" for="semSel">Semester</label>
       <select id="semSel"><option value="">All semesters</option></select>
     </div>
   </div>
+  <p class="fnote">Only the semesters the college has uploaded papers for are listed. A semester that is missing here has no papers in the college archive.</p>
 
   <main>
     <div id="pinnedWrap">

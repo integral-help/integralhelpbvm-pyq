@@ -53,6 +53,22 @@ def load_data():
     return data, names, by_code
 
 
+BRANCH_NAMES = {
+    "CE": "Civil Engineering",
+    "CP": "Computer Engineering",
+    "EC": "Electronics & Communication",
+    "EE": "Electrical Engineering",
+    "EL": "Electronics Engineering",
+    "IT": "Information Technology",
+    "ME": "Mechanical Engineering",
+    "PE": "Production Engineering",
+}
+
+
+def branch_label(b):
+    return BRANCH_NAMES.get(b, b)
+
+
 def branch_of(code):
     """Letters inside a course code, e.g. 101BS -> BS, 3CE01 -> CE, ME494 -> ME."""
     m = re.search(r"[A-Z]{2,3}", code.upper())
@@ -207,6 +223,7 @@ STYLE = """<style>
 background:var(--paper);border:1px solid var(--line);border-radius:2px;appearance:none;
 background-image:linear-gradient(45deg,transparent 50%,var(--cobalt) 50%),linear-gradient(135deg,var(--cobalt) 50%,transparent 50%);
 background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.fnote{margin:0;padding:8px 16px 0;font-size:11.5px;line-height:1.5;color:var(--out);font-family:var(--mono)}
 </style>"""
 
 ICON_SEARCH = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -260,7 +277,7 @@ def build_home(data, names, by_code):
     semesters = sorted({sem_of(c) for c in codes if sem_of(c)})
 
     branch_opts = '<option value="">All branches</option>' + "".join(
-        f'<option value="{esc(b)}">{esc(b)} ({branches[b]})</option>'
+        f'<option value="{esc(b)}">{esc(branch_label(b))} ({branches[b]})</option>'
         for b in sorted(branches)
     )
 
@@ -310,6 +327,7 @@ def build_home(data, names, by_code):
       <select id="semSel"><option value="">All semesters</option></select>
     </div>
   </div>
+  <p class="fnote">Only the semesters the college has uploaded papers for are listed. A semester that is missing here has no papers in the college archive.</p>
 
   <main>
     <div id="pinnedWrap">
