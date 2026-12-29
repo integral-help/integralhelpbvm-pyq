@@ -130,6 +130,12 @@ background:var(--paper);border:1px solid var(--line);border-radius:2px;appearanc
 background-image:linear-gradient(45deg,transparent 50%,var(--cobalt) 50%),linear-gradient(135deg,var(--cobalt) 50%,transparent 50%);
 background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .fnote{margin:0;padding:8px 16px 0;font-size:11.5px;line-height:1.5;color:var(--out);font-family:var(--mono)}
+.tri{display:block}
+.tri-s{display:block;height:5px;background:#FF9933}
+.tri-w{display:flex;align-items:center;justify-content:center;gap:9px;background:#FFFFFF;color:#0B1F3A;
+text-align:center;padding:14px 12px;font-size:20px;font-weight:700;letter-spacing:-.4px;line-height:1.2}
+.tri-g{display:block;height:5px;background:#138808}
+.chakra{width:15px;height:15px;border:2px solid #0B1F3A;border-radius:50%;flex:none}
 </style>
 </head>
 <body>
@@ -146,12 +152,18 @@ background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:
     </div>
   </header>
 
+  <div class="tri">
+    <span class="tri-s"></span>
+    <span class="tri-w"><span class="chakra"></span><b>Let&rsquo;s make India great again</b></span>
+    <span class="tri-g"></span>
+  </div>
+
   <div class="filters">
     <div class="fgroup">
       <label class="flabel" for="branchSel">Branch</label>
-      <select id="branchSel"><option value="">All branches</option><option value="BS">BS (26)</option><option value="CC">CC (14)</option><option value="CE">Civil Engineering (65)</option><option value="CM">CM (32)</option><option value="CP">Computer Engineering (99)</option><option value="EC">Electronics &amp; Communication (73)</option><option value="EE">Electrical Engineering (111)</option><option value="EL">Electronics Engineering (76)</option><option value="EN">EN (31)</option><option value="ES">ES (34)</option><option value="HIT">HIT (2)</option><option value="HM">HM (1)</option><option value="HRB">HRB (1)</option><option value="HS">HS (14)</option><option value="HSM">HSM (1)</option><option value="HSR">HSR (1)</option><option value="HVD">HVD (1)</option><option value="IF">IF (37)</option><option value="IT">Information Technology (63)</option><option value="MA">MA (8)</option><option value="MD">MD (34)</option><option value="MDS">MDS (2)</option><option value="ME">Mechanical Engineering (139)</option><option value="MES">MES (1)</option><option value="PE">Production Engineering (71)</option><option value="PT">PT (33)</option><option value="SB">SB (5)</option><option value="SE">SE (80)</option><option value="TE">TE (31)</option></select>
+      <select id="branchSel"><option value="">All branches</option><option value="ME">Mechanical Engineering (139)</option><option value="CE">Civil Engineering (65)</option><option value="BS">BS (26)</option><option value="CC">CC (14)</option><option value="CM">CM (32)</option><option value="CP">Computer Engineering (99)</option><option value="EC">Electronics &amp; Communication (73)</option><option value="EE">Electrical Engineering (111)</option><option value="EL">Electronics Engineering (76)</option><option value="EN">EN (31)</option><option value="ES">ES (34)</option><option value="HIT">HIT (2)</option><option value="HM">HM (1)</option><option value="HRB">HRB (1)</option><option value="HS">HS (14)</option><option value="HSM">HSM (1)</option><option value="HSR">HSR (1)</option><option value="HVD">HVD (1)</option><option value="IF">IF (37)</option><option value="IT">Information Technology (63)</option><option value="MA">MA (8)</option><option value="MD">MD (34)</option><option value="MDS">MDS (2)</option><option value="MES">MES (1)</option><option value="PE">Production Engineering (71)</option><option value="PT">PT (33)</option><option value="SB">SB (5)</option><option value="SE">SE (80)</option><option value="TE">TE (31)</option></select>
     </div>
-    <div class="fgroup" id="semGroup" hidden>
+    <div class="fgroup" id="semGroup">
       <label class="flabel" for="semSel">Semester</label>
       <select id="semSel"><option value="">All semesters</option></select>
     </div>
@@ -210,13 +222,19 @@ background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:
   }
 
   function fillSemesters(){
-    var have = {}, list = [];
-    items.forEach(function(li){
-      if (branch && li.getAttribute('data-branch') !== branch) return;
-      var v = li.getAttribute('data-sem');
-      if (v && !have[v]) { have[v] = 1; list.push(v); }
-    });
-    list.sort(function(a,b){ return a - b; });
+    var list;
+    if (!branch) {
+      list = ['1','2','3','4','5','6','7','8'];
+    } else {
+      var have = {};
+      list = [];
+      items.forEach(function(li){
+        if (li.getAttribute('data-branch') !== branch) return;
+        var v = li.getAttribute('data-sem');
+        if (v && !have[v]) { have[v] = 1; list.push(v); }
+      });
+      list.sort(function(a,b){ return a - b; });
+    }
     var html = '<option value="">All semesters</option>';
     list.forEach(function(v){ html += '<option value="' + v + '">Semester ' + v + '</option>'; });
     semSel.innerHTML = html;
@@ -226,10 +244,10 @@ background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:
 
   branchSel.addEventListener('change', function(){
     branch = branchSel.value;
-    semGroup.hidden = !branch;
-    if (branch) fillSemesters(); else { sem = ''; semSel.innerHTML = ''; }
+    fillSemesters();
     apply();
   });
+  fillSemesters();
 
   semSel.addEventListener('change', function(){
     sem = semSel.value;

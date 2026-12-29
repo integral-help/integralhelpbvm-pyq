@@ -224,6 +224,12 @@ background:var(--paper);border:1px solid var(--line);border-radius:2px;appearanc
 background-image:linear-gradient(45deg,transparent 50%,var(--cobalt) 50%),linear-gradient(135deg,var(--cobalt) 50%,transparent 50%);
 background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .fnote{margin:0;padding:8px 16px 0;font-size:11.5px;line-height:1.5;color:var(--out);font-family:var(--mono)}
+.tri{display:block}
+.tri-s{display:block;height:5px;background:#FF9933}
+.tri-w{display:flex;align-items:center;justify-content:center;gap:9px;background:#FFFFFF;color:#0B1F3A;
+text-align:center;padding:14px 12px;font-size:20px;font-weight:700;letter-spacing:-.4px;line-height:1.2}
+.tri-g{display:block;height:5px;background:#138808}
+.chakra{width:15px;height:15px;border:2px solid #0B1F3A;border-radius:50%;flex:none}
 </style>"""
 
 ICON_SEARCH = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -276,9 +282,11 @@ def build_home(data, names, by_code):
     branches = Counter(branch_of(c) for c in codes)
     semesters = sorted({sem_of(c) for c in codes if sem_of(c)})
 
+    first = [b for b in ("ME", "CE") if b in branches]
+    order = first + [b for b in sorted(branches) if b not in first]
     branch_opts = '<option value="">All branches</option>' + "".join(
         f'<option value="{esc(b)}">{esc(branch_label(b))} ({branches[b]})</option>'
-        for b in sorted(branches)
+        for b in order
     )
 
     cards = []
@@ -317,12 +325,18 @@ def build_home(data, names, by_code):
     </div>
   </header>
 
+  <div class="tri">
+    <span class="tri-s"></span>
+    <span class="tri-w"><span class="chakra"></span><b>Let&rsquo;s make India great again</b></span>
+    <span class="tri-g"></span>
+  </div>
+
   <div class="filters">
     <div class="fgroup">
       <label class="flabel" for="branchSel">Branch</label>
       <select id="branchSel">{branch_opts}</select>
     </div>
-    <div class="fgroup" id="semGroup" hidden>
+    <div class="fgroup" id="semGroup">
       <label class="flabel" for="semSel">Semester</label>
       <select id="semSel"><option value="">All semesters</option></select>
     </div>
@@ -381,13 +395,19 @@ def build_home(data, names, by_code):
   }}
 
   function fillSemesters(){{
-    var have = {{}}, list = [];
-    items.forEach(function(li){{
-      if (branch && li.getAttribute('data-branch') !== branch) return;
-      var v = li.getAttribute('data-sem');
-      if (v && !have[v]) {{ have[v] = 1; list.push(v); }}
-    }});
-    list.sort(function(a,b){{ return a - b; }});
+    var list;
+    if (!branch) {{
+      list = ['1','2','3','4','5','6','7','8'];
+    }} else {{
+      var have = {{}};
+      list = [];
+      items.forEach(function(li){{
+        if (li.getAttribute('data-branch') !== branch) return;
+        var v = li.getAttribute('data-sem');
+        if (v && !have[v]) {{ have[v] = 1; list.push(v); }}
+      }});
+      list.sort(function(a,b){{ return a - b; }});
+    }}
     var html = '<option value="">All semesters</option>';
     list.forEach(function(v){{ html += '<option value="' + v + '">Semester ' + v + '</option>'; }});
     semSel.innerHTML = html;
@@ -397,10 +417,10 @@ def build_home(data, names, by_code):
 
   branchSel.addEventListener('change', function(){{
     branch = branchSel.value;
-    semGroup.hidden = !branch;
-    if (branch) fillSemesters(); else {{ sem = ''; semSel.innerHTML = ''; }}
+    fillSemesters();
     apply();
   }});
+  fillSemesters();
 
   semSel.addEventListener('change', function(){{
     sem = semSel.value;
