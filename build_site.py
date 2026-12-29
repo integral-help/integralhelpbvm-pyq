@@ -75,6 +75,33 @@ def branch_of(code):
     return m.group(0) if m else "OTHER"
 
 
+ALL_BRANCHES = ["CE", "CP", "EC", "EE", "EL", "IT", "ME", "PE"]
+
+BRANCH_MAP = {}
+_bm_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "branch_map.json")
+if os.path.exists(_bm_path):
+    with open(_bm_path, encoding="utf-8") as _f:
+        BRANCH_MAP = json.load(_f)
+
+# first-year common subjects in the old curriculum (BS / ES / HS / SB codes)
+COMMON_LETTERS = ("BS", "ES", "HS", "SB")
+
+
+def branches_of(code):
+    """Every branch that studies this subject.
+
+    The official syllabus lists a first-year subject in every branch's structure,
+    so a code that appears in several syllabi is common to all of them.
+    """
+    c = code.upper()
+    if c in BRANCH_MAP:
+        return list(BRANCH_MAP[c])
+    b = branch_of(c)
+    if b in COMMON_LETTERS:
+        return list(ALL_BRANCHES)
+    return [b]
+
+
 SEMESTERS = {}
 _sem_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "semesters.json")
 if os.path.exists(_sem_path):
@@ -279,7 +306,10 @@ def build_home(data, names, by_code):
     total = sum(len(v) for v in by_code.values())
     sessions = data.get("session_labels", [])
 
-    branches = Counter(branch_of(c) for c in codes)
+    branches = Counter()
+    for c in codes:
+        for b in branches_of(c):
+            branches[b] += 1
     semesters = sorted({sem_of(c) for c in codes if sem_of(c)})
 
     first = [b for b in ("ME", "CE") if b in branches]
@@ -292,18 +322,19 @@ def build_home(data, names, by_code):
     cards = []
     for code in codes:
         name = names.get(code, "")
-        br = branch_of(code)
+        brs = branches_of(code)
+        br = "|".join(brs)
         sem = sem_of(code)
         bits = []
         if sem:
             bits.append(f"Sem {sem}")
-        bits.append(br)
+        bits.append("All branches" if len(brs) >= 5 else ", ".join(brs))
         meta = " · ".join(bits)
         title_html = (f'<div class="title">{esc(name)}</div>' if name
                       else f'<div class="title unnamed">{esc(code)}</div>')
         cards.append(
             f'<li data-code="{esc(code)}" data-branch="{esc(br)}" data-sem="{esc(sem)}" '
-            f'data-search="{esc(code.lower())} {esc(name.lower())} {esc(br.lower())}">'
+            f'data-search="{esc(code.lower())} {esc(name.lower())} {esc(br.lower().replace("|", " "))}">'
             f'<a class="card" href="c/{slug(code)}/">'
             f'<div class="cardtop"><span class="code">{esc(code)}</span>'
             f'<span class="meta">{esc(meta)}</span>'
@@ -384,7 +415,7 @@ def build_home(data, names, by_code):
         /* typing a search ignores the branch and semester filters */
         ok = li.getAttribute('data-search').indexOf(t) !== -1;
       }} else {{
-        ok = (!branch || li.getAttribute('data-branch') === branch)
+        ok = (!branch || li.getAttribute('data-branch').split('|').indexOf(branch) !== -1)
           && (!sem || li.getAttribute('data-sem') === sem);
       }}
       li.style.display = ok ? '' : 'none';
@@ -402,7 +433,7 @@ def build_home(data, names, by_code):
       var have = {{}};
       list = [];
       items.forEach(function(li){{
-        if (li.getAttribute('data-branch') !== branch) return;
+        if (li.getAttribute('data-branch').split('|').indexOf(branch) === -1) return;
         var v = li.getAttribute('data-sem');
         if (v && !have[v]) {{ have[v] = 1; list.push(v); }}
       }});
@@ -460,9 +491,10 @@ def build_home(data, names, by_code):
 def build_subject(code, rows, name, codes, names):
     n = len(rows)
     first, last = rows[0]["session"], rows[-1]["session"]
-    br = branch_of(code)
+    brs = branches_of(code)
     sem = sem_of(code)
-    meta = " · ".join(([f"Sem {sem}"] if sem else []) + [br])
+    meta = " · ".join(([f"Sem {sem}"] if sem else []) +
+                      ["All branches" if len(brs) >= 5 else ", ".join(brs)])
 
     lis = []
     for i, r in enumerate(rows):
