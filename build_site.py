@@ -109,20 +109,47 @@ if os.path.exists(_sem_path):
         SEMESTERS = json.load(_f)
 
 
-def sem_of(code):
+SEM_BY_BRANCH = {}
+_sb_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sem_by_branch.json")
+if os.path.exists(_sb_path):
+    with open(_sb_path, encoding="utf-8") as _f:
+        SEM_BY_BRANCH = json.load(_f)
+
+
+def sem_of(code, branch=None):
     """Semester comes from the official syllabus, never from the code.
 
-    The old BVM codes began with the semester (3CE01 = sem 3); current codes
-    do not (206CP is a semester-4 subject). Where the syllabus does not list
-    a code, we show no semester rather than guess one.
+    A common subject can sit in a different semester in different branches
+    (Environmental Science is semester 2 for Mechanical, semester 1 for Civil),
+    so the branch is asked first. The old curriculum codes began with the
+    semester (3CE01 = sem 3); current codes do not. Where the syllabus does
+    not list a code, no semester is shown rather than a guess.
     """
     c = code.upper()
+    if branch:
+        m = SEM_BY_BRANCH.get(branch, {})
+        if c in m:
+            return m[c]
     if c in SEMESTERS:
         return SEMESTERS[c]
-    # the old curriculum codes began with the semester (3CE01, 2BS01)
     if re.fullmatch(r"[1-8][A-Z]{2}\d{2}", c):
         return c[0]
+    # the other old format carries it after the letters (ME501 = sem 5, ME652 = sem 6)
+    m = re.fullmatch(r"[A-Z]{2,3}([1-8])\d{2}", c)
+    if m:
+        return m.group(1)
     return ""
+
+
+def sem_map(code):
+    """branch:semester pairs for the card, e.g. "CE:1|ME:2"."""
+    c = code.upper()
+    out = []
+    for b in branches_of(c):
+        v = SEM_BY_BRANCH.get(b, {}).get(c)
+        if v:
+            out.append(f"{b}:{v}")
+    return "|".join(out)
 
 
 def slug(code):
@@ -250,6 +277,8 @@ STYLE = """<style>
 background:var(--paper);border:1px solid var(--line);border-radius:2px;appearance:none;
 background-image:linear-gradient(45deg,transparent 50%,var(--cobalt) 50%),linear-gradient(135deg,var(--cobalt) 50%,transparent 50%);
 background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.meta .brt:before{content:' \00b7 '}
+.meta .semit:empty+.brt:before{content:''}
 .fnote{margin:0;padding:8px 16px 0;font-size:11.5px;line-height:1.5;color:var(--out);font-family:var(--mono)}
 .tri{display:block}
 .tri-s{display:block;height:5px;background:#FF9933}
@@ -325,19 +354,17 @@ def build_home(data, names, by_code):
         brs = branches_of(code)
         br = "|".join(brs)
         sem = sem_of(code)
-        bits = []
-        if sem:
-            bits.append(f"Sem {sem}")
-        bits.append("All branches" if len(brs) >= 5 else ", ".join(brs))
-        meta = " · ".join(bits)
+        brtext = "All branches" if len(brs) >= 5 else ", ".join(brs)
+        semtxt = f"Sem {sem}" if sem else ""
         title_html = (f'<div class="title">{esc(name)}</div>' if name
                       else f'<div class="title unnamed">{esc(code)}</div>')
         cards.append(
             f'<li data-code="{esc(code)}" data-branch="{esc(br)}" data-sem="{esc(sem)}" '
+            f'data-semmap="{esc(sem_map(code))}" data-brtext="{esc(brtext)}" '
             f'data-search="{esc(code.lower())} {esc(name.lower())} {esc(br.lower().replace("|", " "))}">'
             f'<a class="card" href="c/{slug(code)}/">'
             f'<div class="cardtop"><span class="code">{esc(code)}</span>'
-            f'<span class="meta">{esc(meta)}</span>'
+            f'<span class="meta"><span class="semit">{esc(semtxt)}</span><span class="brt">{esc(brtext)}</span></span>'
             f'<span class="pcount">{len(by_code[code])} papers</span>'
             f'<span class="arrow">&rarr;</span></div>'
             f'{title_html}</a></li>'
@@ -406,6 +433,42 @@ def build_home(data, names, by_code):
   var semSel = document.getElementById('semSel');
   var semGroup = document.getElementById('semGroup');
 
+  /* the semester a card has in the chosen branch (a common subject can differ per branch) */
+  function semsFor(li){{
+    var map = li.getAttribute('data-semmap') || '';
+    if (branch) {{
+      var parts = map ? map.split('|') : [];
+      for (var i = 0; i < parts.length; i++) {{
+        var p = parts[i].split(':');
+        if (p[0] === branch) return [p[1]];
+      }}
+      return li.getAttribute('data-sem') ? [li.getAttribute('data-sem')] : [];
+    }}
+    if (map) {{
+      return map.split('|').map(function(x){{ return x.split(':')[1]; }});
+    }}
+    var v = li.getAttribute('data-sem');
+    return v ? [v] : [];
+  }}
+
+  /* when a branch is picked, show that branch's semester on every card */
+  function refreshLabels(){{
+    items.forEach(function(li){{
+      var st = li.querySelector('.semit'), bt = li.querySelector('.brt');
+      if (!st) return;
+      if (branch) {{
+        var v = semsFor(li)[0] || '';
+        st.textContent = v ? 'Sem ' + v : '';
+        if (bt) bt.textContent = li.getAttribute('data-branch').split('|').length >= 5
+          ? 'All branches' : branch;
+      }} else {{
+        var d = li.getAttribute('data-sem');
+        st.textContent = d ? 'Sem ' + d : '';
+        if (bt) bt.textContent = li.getAttribute('data-brtext') || '';
+      }}
+    }});
+  }}
+
   function apply(){{
     var t = q.value.trim().toLowerCase();
     var n = 0;
@@ -416,7 +479,7 @@ def build_home(data, names, by_code):
         ok = li.getAttribute('data-search').indexOf(t) !== -1;
       }} else {{
         ok = (!branch || li.getAttribute('data-branch').split('|').indexOf(branch) !== -1)
-          && (!sem || li.getAttribute('data-sem') === sem);
+          && (!sem || semsFor(li).indexOf(sem) !== -1);
       }}
       li.style.display = ok ? '' : 'none';
       if (ok) n++;
@@ -434,8 +497,7 @@ def build_home(data, names, by_code):
       list = [];
       items.forEach(function(li){{
         if (li.getAttribute('data-branch').split('|').indexOf(branch) === -1) return;
-        var v = li.getAttribute('data-sem');
-        if (v && !have[v]) {{ have[v] = 1; list.push(v); }}
+        semsFor(li).forEach(function(v){{ if (v && !have[v]) {{ have[v] = 1; list.push(v); }} }});
       }});
       list.sort(function(a,b){{ return a - b; }});
     }}
@@ -449,6 +511,7 @@ def build_home(data, names, by_code):
   branchSel.addEventListener('change', function(){{
     branch = branchSel.value;
     fillSemesters();
+    refreshLabels();
     apply();
   }});
   fillSemesters();
@@ -493,8 +556,15 @@ def build_subject(code, rows, name, codes, names):
     first, last = rows[0]["session"], rows[-1]["session"]
     brs = branches_of(code)
     sem = sem_of(code)
-    meta = " · ".join(([f"Sem {sem}"] if sem else []) +
-                      ["All branches" if len(brs) >= 5 else ", ".join(brs)])
+    per = {}
+    for b in brs:
+        per.setdefault(sem_of(code, b), []).append(b)
+    if len(per) > 1:
+        meta = " · ".join((f"Sem {k}: {', '.join(v)}" if k else f"No semester: {', '.join(v)}")
+                          for k, v in sorted(per.items()))
+    else:
+        meta = " · ".join(([f"Sem {sem}"] if sem else []) +
+                          ["All branches" if len(brs) >= 5 else ", ".join(brs)])
 
     lis = []
     for i, r in enumerate(rows):
